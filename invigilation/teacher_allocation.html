@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Allocation</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 50%, #04c6cf, #004aad);
+      font-family: Arial, sans-serif;
+      padding-top: 30px;
+    }
+    .container {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 30px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .navbar {
+      background: radial-gradient(circle at 50% 50%, #04c6cf, #004aad);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-nav {
+      margin-left: auto;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .nav-link {
+      color: #ffffff !important;
+    }
+    h1, h2 {
+      color: #004aad;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="admin_dashboard.html">HOME</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="timetable.html">TIME TABLE</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="status.html">STATUS</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="teacher_allocation.html">TEACHER ALLOCATION</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="logout.html">LOGOUT</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Teacher Allocation</h1>
+    <div id="teacherAllocationSection">
+      <h2>Teacher Allocation Details</h2>
+      <form id="teacherAllocationForm" action="teacher_allocation_page.php" method="POST">
+        <div class="row">
+          <div class="col-md-6">
+            <label for="minWeekdayMorning" class="form-label">Number of Weekdays Morning</label>
+            <input type="number" class="form-control" id="minWeekdayMorning" name="minWeekdayMorning" required />
+          </div>
+          <div class="col-md-6">
+            <label for="minWeekdayAfternoon" class="form-label">Number of Weekdays Afternoon</label>
+            <input type="number" class="form-control" id="minWeekdayAfternoon" name="minWeekdayAfternoon" required />
+          </div>
+          <div class="col-md-6">
+            <label for="minWeekends" class="form-label">Number of Weekends</label>
+            <input type="number" class="form-control" id="minWeekends" name="minWeekends" required />
+          </div>
+          <div class="col-md-6">
+            <label for="teacherSlots" class="form-label">Total Number of Slots a Teacher Needs to Select</label>
+            <input type="number" class="form-control" id="teacherSlots" name="teacherSlots" required />
+          </div>
+          <div class="col-md-6">
+            <label for="lastDate" class="form-label">Last Date to Select Slots</label>
+            <input type="date" class="form-control" id="lastDate" name="lastDate" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3" id="confirmTeacherAllocationBtn">
+          Confirm Teacher Allocation
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

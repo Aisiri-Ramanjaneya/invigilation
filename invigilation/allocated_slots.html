@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allocated Slots</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* ... (Your CSS styles) ... */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 50%, #04c6cf, #004aad);
+      font-family: Arial, sans-serif;
+      padding-top: 30px; /* Adds space at the top of the page */
+    }
+
+    /* Navbar styles */
+    .navbar {
+      background: radial-gradient(circle at 50% 50%, #04c6cf, #004aad);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding-top: 10px; /* Adds some padding inside the navbar */
+      padding-bottom: 10px; /* Adds some padding inside the navbar */
+    }
+
+    .navbar-nav {
+      margin-left: auto;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .nav-item {
+      margin-right: 25px; /* Adds space between navbar items */
+    }
+
+    .nav-link {
+      font-family: Cambria, serif;
+      letter-spacing: 3px;
+      color: #ffffff !important;
+    }
+
+    .nav-link:last-child {
+      margin-right: 30px;
+    }
+
+    /* Content container styles */
+    .container {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 50px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      color: #004aad;
+    }
+
+    .nav-item a:hover {
+      text-decoration: underline;
+    }
+
+    .slot-button {
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #5a67d8;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .slot-button:hover {
+      background-color: #4c51bf;
+    }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                  aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link" href="user_dashboard.html">HOME</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="select_slots.html">SELECT SLOTS</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="allocated_slots.html">ALLOCATED SLOTS</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="logout.html">LOGOUT</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+    <div class="container">
+        <h2>Your Allocated Invigilation Slots</h2>
+        <table id="slots-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Room Number</th>
+                    <th>Status</th>
+                    <th>Assigned Teacher</th>
+                    <th>Exam Date</th>
+                    <th>Exam Day</th>
+                    <th>Start Time</th>
+                    <th>Duration</th>
+                    <th>End Time</th>
+                    <th>Block</th>
+                    <th>Floor</th>
+                    <th>Confirm</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+        <div id="slots-container" class="slots-container"></div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            function fetchAllocatedSlots() {
+                $.ajax({
+                    url: 'allocated_slots.php',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function (response) {
+                        console.log("Response:", response);
+
+                        if (response && response.login_required) { // Check for login_required
+                            alert(response.message || "Login required");
+                            window.location.href = 'login.php'; // Redirect to login
+                            return; // Stop further processing
+                        }
+
+                        if (response && Array.isArray(response) && response.length > 0) {
+                            populateTable(response);
+                        } else {
+                            $('#slots-table tbody').html('<tr><td colspan="12">' + (response.message || "No allocated slots found.") + '</td></tr>');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                        console.error("Response Text:", xhr.responseText);
+                        alert("Failed to load slots. Check the console and PHP error logs.");
+                        $('#slots-table tbody').html('<tr><td colspan="12">Error loading slots.</td></tr>');
+                    }
+                });
+            }
+
+            function populateTable(slots) {
+                const tableBody = $('#slots-table tbody');
+                tableBody.empty();
+
+                slots.forEach(slot => {
+                    const row = $('<tr></tr>');
+                    row.append(`<td>${slot.id}</td>`);
+                    row.append(`<td>${slot.room_number}</td>`);
+                    row.append(`<td>${slot.status}</td>`);
+                    row.append(`<td>${slot.assigned_teacher}</td>`);
+                    row.append(`<td>${slot.exam_date}</td>`);
+                    row.append(`<td>${slot.exam_day}</td>`);
+                    row.append(`<td>${slot.start_time}</td>`);
+                    row.append(`<td>${slot.duration}</td>`);
+                    row.append(`<td>${slot.end_time}</td>`);
+                    row.append(`<td>${slot.block}</td>`);
+                    row.append(`<td>${slot.floor}</td>`);
+
+                    const confirmButton = $('<button class="confirm-btn">Confirm</button>');
+                    confirmButton.data('room-id', slot.id);
+                    const confirmCell = $('<td></td>').append(confirmButton);
+                    row.append(confirmCell);
+
+                    tableBody.append(row);
+                });
+            }
+
+            $(document).on('click', '.confirm-btn', function () {
+                const roomId = $(this).data('room-id');
+                console.log("Confirming for Room ID:", roomId);
+
+                $.ajax({
+                    url: 'confirm_allocation.php',
+                    method: 'POST',
+                    data: { roomId: roomId },
+                    dataType: 'json',
+                    success: function (response) {
+                        console.log("Confirmation Response:", response);
+                        if (response.success) {
+                            alert("Allocation confirmed successfully!");
+                            $(this).prop('disabled', true);
+                        } else {
+                            alert("Error confirming: " + (response.message || "Unknown error"));
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", error);
+                        alert("An error occurred. Check the console and PHP error logs.");
+                    }
+                });
+            });
+
+            fetchAllocatedSlots();
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

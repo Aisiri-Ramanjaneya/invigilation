@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Allocation Management</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: radial-gradient(circle at 50% 50%, #04c6cf, #004aad);
+        font-family: Arial, sans-serif;
+        padding-top: 30px;
+      }
+
+      .container {
+        background-color: #ffffff;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 30px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar {
+        background: radial-gradient(circle at 50% 50%, #04c6cf, #004aad);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar-nav {
+        margin-left: auto;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .nav-link {
+        color: #ffffff !important;
+      }
+
+      h1 {
+        color: #004aad;
+      }
+
+      #roomDetailsTable td,
+      #roomDetailsTable th {
+        text-align: center;
+      }
+
+      #submitBtn {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container-fluid">
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="admin_dashboard.html">HOME</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="timetable.html">TIME TABLE</a>
+            </li>
+            
+            <li class="nav-item">
+              <a class="nav-link" href="status.html">STATUS</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="logout.html">LOGOUT</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <div class="container">
+      <h1>Room Allocation Management</h1>
+
+      <!-- Inputs for general details -->
+      <div class="mb-4">
+        <h2>General Details</h2>
+        <form id="generalDetailsForm">
+          <div class="row">
+            <div class="col-md-4">
+              <label for="numStudents" class="form-label"
+                >Number of Students</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="numStudents"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="numTeachers" class="form-label"
+                >Number of Teachers</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="numTeachers"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="roomCapacity" class="form-label"
+                >Students per Room</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="roomCapacity"
+                required
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary mt-3"
+            id="calculateRoomsBtn"
+          >
+            Calculate
+          </button>
+        </form>
+      </div>
+
+      <!-- Results section -->
+      <div id="results" class="mb-4" style="display: none">
+        <h2>Room Allocation Summary</h2>
+        <ul>
+          <li>Total Rooms Allocated: <span id="allocatedRooms">0</span></li>
+          <li>Rooms Still Needed: <span id="neededRooms">0</span></li>
+        </ul>
+      </div>
+
+      <!-- Button to open modal -->
+      <button
+        class="btn btn-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#roomModal"
+        id="openRoomModal"
+        disabled
+      >
+        Add Room Details
+      </button>
+
+      <!-- Room Details Table -->
+      <div id="roomListContainer" class="mt-4">
+        <h2>Room Details</h2>
+        <table class="table table-bordered" id="roomDetailsTable">
+          <thead>
+            <tr>
+              <th>Room Number</th>
+              <th>Exam Date</th>
+              <th>Day</th>
+              <th>Start Time</th>
+              <th>Duration</th>
+              <th>End Time</th>
+              <th>Block</th>
+              <th>Floor</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Submit Button -->
+      <button class="btn btn-success mt-3" id="submitBtn">
+        Submit Allocation
+      </button>
+    </div>
+
+    <!-- Modal for adding room details -->
+    <div
+      class="modal fade"
+      id="roomModal"
+      tabindex="-1"
+      aria-labelledby="roomModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="roomModalLabel">Add Room Details</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="roomForm">
+              <div class="mb-3">
+                <label for="roomNumber" class="form-label">Room Number</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="roomNumber"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="examDate" class="form-label">Exam Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="examDate"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="examDay" class="form-label">Exam Day</label>
+                <input type="text" class="form-control" id="examDay" readonly />
+              </div>
+              <div class="mb-3">
+                <label for="startTime" class="form-label">Start Time</label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="startTime"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="examDuration" class="form-label"
+                  >Duration (in hours)</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="examDuration"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="endTime" class="form-label">End Time</label>
+                <input type="text" class="form-control" id="endTime" readonly />
+              </div>
+              <div class="mb-3">
+                <label for="block" class="form-label">Block</label>
+                <select class="form-select" id="block" required>
+                  <option value="">Choose...</option>
+                  <option value="Block A">Block A</option>
+                  <option value="Block B">Block B</option>
+                  <option value="Block C">Block C</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="floor" class="form-label">Floor</label>
+                <select class="form-select" id="floor" required>
+                  <option value="">Choose...</option>
+                  <option value="Ground Floor">Ground Floor</option>
+                  <option value="First Floor">First Floor</option>
+                  <option value="Second Floor">Second Floor</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary" id="addRoomBtn">
+                Add Room
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const calculateBtn = document.getElementById("calculateRoomsBtn");
+      const resultsSection = document.getElementById("results");
+      const allocatedRoomsSpan = document.getElementById("allocatedRooms");
+      const neededRoomsSpan = document.getElementById("neededRooms");
+      const openRoomModalBtn = document.getElementById("openRoomModal");
+      const roomDetailsTable = document
+        .getElementById("roomDetailsTable")
+        .querySelector("tbody");
+      const submitBtn = document.getElementById("submitBtn");
+
+      let totalRoomsNeeded = 0;
+      let allocatedRooms = 0;
+
+      calculateBtn.addEventListener("click", () => {
+        const numStudents = parseInt(
+          document.getElementById("numStudents").value,
+          10
+        );
+        const roomCapacity =
+          parseInt(document.getElementById("roomCapacity").value, 10) || 1;
+
+        if (roomCapacity <= 0) {
+          alert("Room capacity must be greater than 0.");
+          return;
+        }
+
+        totalRoomsNeeded = Math.ceil(numStudents / roomCapacity);
+        allocatedRooms = roomDetailsTable.rows.length;
+
+        const roomsStillNeeded = Math.max(0, totalRoomsNeeded - allocatedRooms);
+        allocatedRoomsSpan.textContent = allocatedRooms;
+        neededRoomsSpan.textContent = roomsStillNeeded;
+
+        resultsSection.style.display = "block";
+        openRoomModalBtn.disabled = allocatedRooms >= totalRoomsNeeded;
+
+        submitBtn.style.display =
+          allocatedRooms >= totalRoomsNeeded ? "block" : "none";
+      });
+
+      const addRoomBtn = document.getElementById("addRoomBtn");
+      addRoomBtn.addEventListener("click", () => {
+        const roomNumber = document.getElementById("roomNumber").value;
+        const examDate = document.getElementById("examDate").value;
+        const examDay = new Date(examDate).toLocaleDateString("en-US", {
+          weekday: "long",
+        });
+        const startTime = document.getElementById("startTime").value;
+        const examDuration = parseFloat(
+          document.getElementById("examDuration").value
+        ); // FIXED
+        const block = document.getElementById("block").value;
+        const floor = document.getElementById("floor").value;
+
+        if (
+          !roomNumber ||
+          !examDate ||
+          !startTime ||
+          isNaN(examDuration) ||
+          !block ||
+          !floor
+        ) {
+          alert("Please fill in all the room details.");
+          return;
+        }
+
+        const endTime = new Date(`1970-01-01T${startTime}:00`);
+
+        endTime.setMinutes(endTime.getMinutes() + examDuration * 60); // FIXED
+        const formattedEndTime = endTime.toTimeString().slice(0, 5);
+
+        const newRow = roomDetailsTable.insertRow();
+        newRow.innerHTML = `
+        <td>${roomNumber}</td>
+        <td>${examDate}</td>
+        <td>${examDay}</td>
+        <td>${startTime}</td>
+        <td>${examDuration} hours</td>
+        <td>${formattedEndTime}</td>
+        <td>${block}</td>
+        <td>${floor}</td>
+        <td><button class="btn btn-danger btn-sm deleteBtn">Delete</button></td>
+      `;
+
+        allocatedRooms++;
+        allocatedRoomsSpan.textContent = allocatedRooms;
+
+        const roomsStillNeeded = Math.max(0, totalRoomsNeeded - allocatedRooms);
+        neededRoomsSpan.textContent = roomsStillNeeded;
+
+        openRoomModalBtn.disabled = allocatedRooms >= totalRoomsNeeded;
+
+        submitBtn.style.display =
+          allocatedRooms >= totalRoomsNeeded ? "block" : "none";
+
+        document.getElementById("roomForm").reset();
+        const modal = bootstrap.Modal.getInstance(
+          document.getElementById("roomModal")
+        );
+        modal.hide();
+      });
+
+      roomDetailsTable.addEventListener("click", (e) => {
+        if (e.target && e.target.classList.contains("deleteBtn")) {
+          const row = e.target.closest("tr");
+          roomDetailsTable.deleteRow(row.rowIndex);
+          allocatedRooms--;
+          allocatedRoomsSpan.textContent = allocatedRooms;
+
+          const roomsStillNeeded = Math.max(
+            0,
+            totalRoomsNeeded - allocatedRooms
+          );
+          neededRoomsSpan.textContent = roomsStillNeeded;
+
+          openRoomModalBtn.disabled = allocatedRooms >= totalRoomsNeeded;
+
+          submitBtn.style.display =
+            allocatedRooms >= totalRoomsNeeded ? "block" : "none";
+        }
+      });
+
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", function () {
+          const rooms = [];
+          const num_students = document.getElementById("numStudents").value;
+          const room_capacity = document.getElementById("roomCapacity").value;
+
+          const rows = document.querySelectorAll("#roomDetailsTable tbody tr");
+          rows.forEach((row) => {
+            const roomData = {
+              roomNumber: row.cells[0].innerText,
+              examDate: row.cells[1].innerText,
+              examDay: row.cells[2].innerText,
+              startTime: row.cells[3].innerText,
+              duration: parseFloat(row.cells[4].innerText), // FIXED
+              endTime: row.cells[5].innerText,
+              block: row.cells[6].innerText,
+              floor: row.cells[7].innerText,
+            };
+            rooms.push(roomData);
+          });
+
+          fetch("submit_rooms.php", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              num_students: num_students,
+              room_capacity: room_capacity,
+              rooms: rooms,
+            }),
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.message === "Room allocation saved successfully") {
+                alert("Room allocation saved successfully!");
+              } else {
+                alert("Error: " + data.message);
+              }
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+              alert("An error occurred while submitting room details.");
+            });
+        });
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", function () {
+          const rooms = [];
+          const num_students = document.getElementById("numStudents").value;
+          const room_capacity = document.getElementById("roomCapacity").value;
+
+          const rows = document.querySelectorAll("#roomDetailsTable tbody tr");
+          rows.forEach((row) => {
+            const roomData = {
+              roomNumber: row.cells[0].innerText,
+              examDate: row.cells[1].innerText,
+              examDay: row.cells[2].innerText,
+              startTime: row.cells[3].innerText,
+              duration: parseFloat(row.cells[4].innerText), // FIXED
+              endTime: row.cells[5].innerText,
+              block: row.cells[6].innerText,
+              floor: row.cells[7].innerText,
+            };
+            rooms.push(roomData);
+          });
+
+          // Show the teacher allocation form after submitting rooms
+          document.getElementById("teacherAllocationSection").style.display =
+            "block";
+
+          // Hide the submit button after allocation
+          document.getElementById("submitBtn").style.display = "none";
+        });
+
+      // New button handler for confirming teacher allocation
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", function () {
+          const rooms = [];
+          const num_students = document.getElementById("numStudents").value;
+          const room_capacity = document.getElementById("roomCapacity").value;
+
+          const rows = document.querySelectorAll("#roomDetailsTable tbody tr");
+          rows.forEach((row) => {
+            const roomData = {
+              roomNumber: row.cells[0].innerText,
+              examDate: row.cells[1].innerText,
+              examDay: row.cells[2].innerText,
+              startTime: row.cells[3].innerText,
+              duration: parseFloat(row.cells[4].innerText), // FIXED
+              endTime: row.cells[5].innerText,
+              block: row.cells[6].innerText,
+              floor: row.cells[7].innerText,
+            };
+            rooms.push(roomData);
+          });
+
+          // Show the teacher allocation form after submitting rooms
+          document.getElementById("teacherAllocationSection").style.display =
+            "block";
+
+          // Hide the submit button after allocation
+          document.getElementById("submitBtn").style.display = "none";
+        });
+
+      // Existing submit button handler
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", function () {
+          const rooms = [];
+          const num_students = document.getElementById("numStudents").value;
+          const room_capacity = document.getElementById("roomCapacity").value;
+
+          const rows = document.querySelectorAll("#roomDetailsTable tbody tr");
+          rows.forEach((row) => {
+            const roomData = {
+              roomNumber: row.cells[0].innerText,
+              examDate: row.cells[1].innerText,
+              examDay: row.cells[2].innerText,
+              startTime: row.cells[3].innerText,
+              duration: parseFloat(row.cells[4].innerText), // FIXED
+              endTime: row.cells[5].innerText,
+              block: row.cells[6].innerText,
+              floor: row.cells[7].innerText,
+            };
+            rooms.push(roomData);
+          });
+
+          // Show the teacher allocation form after submitting rooms
+          document.getElementById("teacherAllocationSection").style.display =
+            "block";
+
+          // Hide the submit button after allocation
+          document.getElementById("submitBtn").style.display = "none";
+        });
+      document
+        .getElementById("confirmTeacherAllocationBtn")
+        .addEventListener("click", function () {
+          const teacherSlots = document.getElementById("teacherSlots").value;
+          const minWeekdayMorning =
+            document.getElementById("minWeekdayMorning").value;
+          const minWeekdayAfternoon = document.getElementById(
+            "minWeekdayAfternoon"
+          ).value;
+          const minWeekends = document.getElementById("minWeekends").value;
+          const lastDate = document.getElementById("lastDate").value;
+
+          if (
+            !teacherSlots ||
+            !minWeekdayMorning ||
+            !minWeekdayAfternoon ||
+            !minWeekends ||
+            !lastDate
+          ) {
+            alert("Please fill in all the teacher allocation details.");
+            return;
+          }
+
+          // Send the teacher allocation data with additional details
+          fetch("submit_teacher_allocation.php", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              teacherSlots,
+              minWeekdayMorning,
+              minWeekdayAfternoon,
+              minWeekends,
+              lastDate,
+            }),
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.message === "Teacher allocation saved successfully") {
+                alert("Teacher allocation saved successfully!");
+              } else {
+                alert("Error: " + data.message);
+              }
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+              alert(
+                "An error occurred while submitting teacher allocation details."
+              );
+            });
+        });
+    </script>
+  </body>
+</html>
